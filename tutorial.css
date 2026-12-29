@@ -1,0 +1,341 @@
+#showTutorial {
+  color: #125f58;
+  border-color: #94bdb6;
+  background: #f4fbf9;
+  font-weight: 550;
+}
+body:has(#tutorial[open]) {
+  overflow: hidden;
+}
+#tutorial {
+  width: min(728px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(850px, calc(100vh - 40px));
+  max-height: min(850px, calc(100dvh - 40px));
+  padding: 0;
+  border: 1px solid #c4d6dc;
+  border-radius: 18px;
+  color: #20364a;
+  box-shadow: 0 20px 64px #173e5326;
+  overflow: hidden;
+}
+#tutorial[open] {
+  display: flex;
+  flex-direction: column;
+}
+#tutorial::backdrop {
+  background: #eaf1f5;
+}
+#tutorial button {
+  line-height: 1.4;
+  min-height: 42px;
+}
+#tutorial button:focus-visible,
+#showTutorial:focus-visible {
+  outline: 3px solid #248e84;
+  outline-offset: -3px;
+}
+#tutorial h3:focus {
+  outline: none;
+}
+.guide-top,
+.guide-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 18px 28px;
+}
+#guideTitle {
+  font-size: 20px;
+  color: #172f44;
+  margin: 0;
+  line-height: 1.5;
+}
+#guideNotice {
+  color: #14665e;
+  font-size: 14px;
+}
+#enterReview {
+  font-size: 14px;
+  color: #235d59;
+  border-color: #bfd6d2;
+}
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 22px;
+  background: #f3f7f9;
+  flex: 0 0 auto;
+  border-block: 1px solid #e0e9ef;
+}
+.guide-tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 12px 2px 10px;
+  color: #496176;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.guide-tabs span {
+  font:
+    600 13px/1.55 system-ui,
+    sans-serif;
+  margin-right: 6px;
+}
+.guide-tabs [aria-current] {
+  color: #12655c;
+  border-color: #147368;
+  font-weight: 650;
+}
+.guide-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+  padding: 22px 28px 24px;
+}
+.guide-step {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.guide-step h3 {
+  font-size: 21px;
+  line-height: 1.46;
+  margin: 0 0 6px;
+}
+.guide-step h4 {
+  font-size: 16px;
+  margin: 20px 0 4px;
+}
+.guide-step p:last-child {
+  margin-bottom: 0;
+}
+.guide-step b,
+.guide-step strong {
+  color: #115e56;
+}
+.guide-example {
+  background: #f5f8fa;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 12px 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guide-example p {
+  margin: 0;
+}
+.guide-example .guide-excerpts {
+  font-size: 13px;
+  color: #486477;
+  margin: 14px 0 3px;
+  font-weight: 600;
+}
+.guide-example .guide-excerpts ~ p {
+  font-size: 15px;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid #d5e0e6;
+}
+.guide-example strong {
+  margin-right: 4px;
+}
+.guide-example mark {
+  color: #104f48;
+  background: #c8ede4;
+}
+.guide-step label {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+.guide-step input,
+.guide-step select,
+.guide-step textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 9px 10px;
+  line-height: 1.45;
+  min-height: 44px;
+}
+.guide-step textarea {
+  resize: vertical;
+}
+.guide-hint,
+.guide-summary {
+  color: #145952;
+  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: #eaf7f3;
+  margin-top: 10px;
+}
+.guide-pair,
+.guide-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.guide-pair label,
+.guide-compare > div {
+  background: #f3f7f9;
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 0;
+}
+.guide-pair label span {
+  font-weight: 400;
+  color: #476275;
+  margin-top: 12px;
+  display: block;
+}
+.guide-pair label b,
+.guide-compare b {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+.guide-commands {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f4f8fa;
+}
+.guide-commands p {
+  margin: 0 0 10px;
+}
+.guide-commands b,
+.guide-summary b {
+  margin-right: 9px;
+}
+.guide-bottom {
+  padding-block: 14px;
+  border-top: 1px solid #dce7ec;
+  background: white;
+}
+#guideNext {
+  min-width: 112px;
+}
+#guideCounter small:not([hidden]) {
+  display: block;
+  color: #12655c;
+  font-size: 12px;
+}
+#guideCounter {
+  text-align: center;
+  font-size: 13px;
+  color: #486578;
+}
+@media (max-width: 620px) {
+  #tutorial {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+  .guide-top {
+    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    gap: 6px;
+  }
+  #guideTitle {
+    font-size: 18px;
+  }
+  #guideNotice,
+  #enterReview {
+    font-size: 13px;
+  }
+  #enterReview {
+    padding: 6px 10px;
+  }
+  .guide-tabs {
+    padding: 0 8px;
+  }
+  .guide-tabs button {
+    font-size: 13px;
+    padding-inline: 0;
+  }
+  .guide-tabs span {
+    margin-right: 3px;
+    font-size: 12px;
+  }
+  .guide-scroll {
+    padding: 16px 16px 24px;
+    flex: 1;
+  }
+  .guide-step h3 {
+    font-size: 19px;
+  }
+  .guide-example,
+  .guide-commands {
+    padding: 12px;
+  }
+  .guide-pair,
+  .guide-compare {
+    gap: 8px;
+  }
+  .guide-pair label,
+  .guide-compare > div {
+    padding: 11px;
+  }
+  .guide-pair label b {
+    font-size: 14px;
+  }
+  .guide-compare {
+    grid-template-columns: 1fr;
+  }
+  .guide-compare b {
+    margin-bottom: 3px;
+  }
+  .guide-bottom {
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .guide-bottom button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .guide-tabs span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .guide-pair {
+    grid-template-columns: 1fr;
+  }
+  #guideNotice {
+    font-size: 12px;
+  }
+  .guide-bottom {
+    padding-inline: 10px;
+  }
+  #guideNext {
+    min-width: 0;
+  }
+}
+@media (max-height: 530px) {
+  #tutorial {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+  .guide-top,
+  .guide-bottom {
+    padding-block: 5px;
+  }
+  .guide-tabs button {
+    padding-block: 5px;
+  }
+  #guideNotice {
+    font-size: 12px;
+  }
+}
