@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';script-src 'self';style-src 'unsafe-inline';connect-src 'self' https://review-inbox-6s1lp.aster-sync-probe.workers.dev;base-uri 'none';form-action 'none'"
+  />
+  <meta name="robots" content="noindex,nofollow,noarchive" /><meta
+    name="referrer"
+    content="no-referrer"
+  /><title>政策问答 · 独立复核</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #f3f6f9;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      color: #20364a;
+      max-width: 1120px;
+      padding: 20px;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0 auto 0 0;
+    }
+    button,
+    .load,
+    select,
+    input,
+    textarea {
+      border: 1px solid #b9cbd4;
+      background: white;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    .load,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    .load:hover {
+      border-color: #23716b;
+    }
+    button.main {
+      background: #146660;
+      color: white;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    details {
+      font-size: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    progress {
+      width: 100%;
+      height: 9px;
+      accent-color: #16706c;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+    article,
+    section {
+      border: 1px solid #dde5ea;
+      padding: 20px;
+      background: white;
+      border-radius: 13px;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: #166862;
+      margin: 0 0 8px;
+    }
+    p {
+      margin: 0 0 14px;
+    }
+    #question {
+      font-size: 18px;
+    }
+    #clauses p {
+      padding: 10px 0;
+      border-top: 1px solid #d7e1e7;
+    }
+    section label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin: 0 0 12px;
+      flex: 1;
+    }
+    section input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 15px;
+    }
+    textarea {
+      min-height: 66px;
+    }
+    small {
+      color: #46657a;
+    }
+    #jump {
+      width: 82px;
+    }
+    #status {
+      margin-right: auto;
+    }
+    #save {
+      font-size: 13px;
+      margin-left: auto;
+    }
+    #warning {
+      color: #993412;
+    }
+    footer {
+      padding-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+      #question {
+        font-size: 16px;
+      }
+    }
+
+    #loading {
+      margin: 12vh auto;
+      max-width: 40em;
+      padding: 28px;
+    }
+    #receipt {
+      margin: 0 auto 0 0;
+      color: #145e59;
+      font-weight: 500;
+    }
+    #submit {
+      background: #126560;
+      color: white;
+      border-color: #126560;
+    }
+    #submit:disabled {
+      background: #e3ebef;
+      color: #456173;
+      border-color: #dbe4e9;
+      opacity: 1;
+      cursor: default;
+    }
+    #finish {
+      position: sticky;
+      bottom: 0;
+      padding: 12px 0;
+      background: #f3f6f9;
+      border-top: 1px solid #d6e0e6;
+    }
+    #clauses p,
+    #question {
+      overflow-wrap: anywhere;
+    }
+    body {
+      padding-bottom: 0;
+    }
+    html {
+      scroll-padding-bottom: 120px;
+    }
+    @media (max-width: 560px) {
+      #finish {
+        gap: 6px;
+      }
+      #receipt {
+        font-size: 13px;
+      }
+      #submit {
+        width: 100%;
+      }
+      header {
+        gap: 8px;
+      }
+      h1 {
+        width: 100%;
+      }
+      input,
+      textarea,
+      select {
+        font-size: 16px;
+        min-width: 0;
+      }
+      section label {
+        min-width: 0;
+      }
+      section,
+      article {
+        padding: 15px;
+      }
+    }
+  </style>
+  <body data-reviewer="1">
+    <article id="loading">正在打开专属题本…</article>
+    <div id="form" hidden>
+      <header>
+        <h1>政策问答 · 独立复核 1</h1>
+        <label class="load">恢复进度<input type="file" accept=".json" id="file" hidden /></label
+        ><button id="backup">备份进度</button><button id="csv">导出 CSV</button>
+      </header>
+      <details open>
+        <summary>填写说明</summary>
+        <p>
+          请独立判断，不查其他人的标注。选择适用条款，推算调整前原始时长的两种可能值，按从小到大填写整数。再分别判断调整后对英文问题应回答
+          Yes 还是
+          No。只有一种可能值时，两栏填同一个值。选择首轮应追问还是直答。若题意、计数边界或条款有歧义，请标记需修改并写明原因，无法确定的字段可留空。
+        </p>
+        <p>
+          作答时自动保存到此浏览器。请定期点击“备份进度”，换电脑或浏览器时用“恢复进度”读取
+          JSON。填完全部 480
+          题后点击「完成并上传」，看到回执即交回成功。仅上传题目编号、判断和备注，请勿写入个人信息。网络异常时可导出
+          CSV 交给研究者。按 Ctrl / ⌘ + Enter 前进。
+        </p>
+      </details>
+      <div class="row"><span id="status"></span><small id="save"></small></div>
+      <progress id="progress" value="0" max="480"></progress>
+      <main>
+        <article>
+          <h2 id="ident"></h2>
+          <p id="question"></p>
+          <h2>Policy excerpts</h2>
+          <div id="clauses"></div>
+        </article>
+        <section>
+          <label>适用条款<select id="policy_id"></select></label>
+          <div class="row">
+            <label>原始时长 · 小值<input type="number" min="0" step="1" id="lower_total" /></label
+            ><label>原始时长 · 大值<input type="number" min="0" step="1" id="upper_total" /></label>
+          </div>
+          <div class="row">
+            <label>小值对应的回答<select id="lower_answer"></select></label
+            ><label>大值对应的回答<select id="upper_answer"></select></label>
+          </div>
+          <label>首轮动作<select id="action"></select></label
+          ><label>题目质量<select id="quality"></select></label
+          ><label>复核备注<textarea id="notes"></textarea></label> <small id="warning"></small>
+        </section>
+      </main>
+      <footer>
+        <button id="prev">上一题</button><button class="main" id="next">下一题</button
+        ><button id="missing">下一道未完成</button><span>跳到</span
+        ><input id="jump" type="number" min="1" max="480" /><button id="go">转到</button>
+      </footer>
+      <div id="finish" class="row">
+        <span role="status" id="receipt"></span><button disabled id="submit">完成并上传</button>
+      </div>
+    </div>
+    <script src="../app.js"></script>
+  </body>
+</html>
