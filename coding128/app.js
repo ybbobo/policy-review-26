@@ -14,12 +14,28 @@ function node(tag,content) {
   item.textContent = content;
   return item;
 }
+// 译文只参与显示。以原题本的摘要核对密文，防止不同版本、不同入口的译文串用。
+async function loadChinese(book,encrypted,cipher,download) {
+  const bytes=await download;
+  if (!bytes) return null;
+  try {
+    const additionalData=await crypto.subtle.digest('SHA-256',encrypted);
+    const clear=await crypto.subtle.decrypt({
+      name:'AES-GCM',iv:bytes.slice(0,12),additionalData
+    },cipher,bytes.slice(12));
+    const table=JSON.parse(new TextDecoder().decode(clear));
+    const fields=['question','opt1','opt2','policy','response'];
+    if (!book.every(item=>fields.every(k=>typeof table[item.code]?.[k]==='string'))) return null;
+    return table;
+  } catch {return null;}
+}
 async function boot() {
   const secret=location.hash.slice(1);
   if(!/^[0-9a-f]{64}$/.test(secret)){
     el('loading').textContent='请使用收到的完整专属链接，保留 # 及后面的全部字符。';
     return;
   }
+  const download=el('toggleZh') ? read('./zh-v1.bin').then(r=>r.arrayBuffer()).catch(()=>null) : null;
   const [bookResponse,guideResponse,practiceResponse] = await Promise.all([read('./book.bin'),read('../guide.json'),read('../practice.json')]);
   const [encrypted,guide,practice] = await Promise.all([bookResponse.arrayBuffer(),guideResponse.json(),practiceResponse.json()]);
   const raw = Uint8Array.from(secret.match(/../g), v=>parseInt(v,16));
@@ -27,7 +43,8 @@ async function boot() {
   const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},cipher,encrypted.slice(12));
   const book=JSON.parse(new TextDecoder().decode(plaintext));
   if(book.role!==role || book.data.length!==128 || practice.length!==10)throw Error('edition');
-  start(book,guide,practice);
+  const translations=await loadChinese([...book.data,...practice],encrypted,cipher,download);
+  start(book,guide,practice,translations);
   el('loading').hidden=true;
 }
 window.addEventListener('hashchange',()=>location.reload());
@@ -35,7 +52,18 @@ boot().catch(err=>{
   el('loading').textContent=err.name==='OperationError'?'链接与这份记录不符。请重新打开收到的完整专属链接。':'题本加载失败。请检查网络，在系统浏览器中打开原链接并刷新。';
 });
 
-function start({key,token,data},guide,practice) {
+function start({key,token,data},guide,practice,translations) {
+  if (el('toggleZh')) {
+    const toggle=el('toggleZh');
+    toggle.hidden=!translations;
+    if(!translations)el('readHint').textContent='中文未载入，当前仅显示英文。请确认进度已保存后刷新。';
+    el('editor').classList.toggle('english-only',!translations);
+    toggle.onclick=()=>{
+      const english=el('editor').classList.toggle('english-only');
+      toggle.textContent=english?'显示中文':'隐藏中文';
+      toggle.setAttribute('aria-pressed',String(!english));
+    };
+  }
   const backupKey=key+'-backup';
   const receiptKey=key+'-receipt';
   const fresh=()=>({key,position:0,exercise:0,mode:'formal',answers:{},practice:{}});
@@ -100,7 +128,7 @@ function start({key,token,data},guide,practice) {
   function showGuide() {
     el('editor').hidden=el('tabs').hidden=true;
     el('back').hidden=!resumed; el('guide').hidden=false;
-    window.showGuide(el('guide'),{guide,practice,resume:Object.keys(state.practice).length>0,
+    window.showGuide(el('guide'),{guide,practice,exampleZh:translations?.[practice[0].code],resume:Object.keys(state.practice).length>0,
       onPractice:()=>open('practice'),onFormal:()=>open('formal'),onClose:()=>open(state.mode)});
     window.scrollTo(0,0);
   }
@@ -129,6 +157,13 @@ function start({key,token,data},guide,practice) {
     el('policy').replaceChildren(...item.policy.split('\n').map(t=>node('p',t)));
     // 保留原文及其截断或无效状态，不能按 JSON 解析成败改变展示。
     el('response').textContent=item.response;
+    const zh=translations?.[item.code];
+    if(zh){
+      el('questionZh').textContent=zh.question;
+      el('optionsZh').replaceChildren(node('div','① '+zh.opt1),node('div','② '+zh.opt2));
+      el('policyZh').replaceChildren(...zh.policy.split('\n').map(t=>node('p',t)));
+      el('responseZh').textContent=zh.response;
+    }
     el('solution').hidden=true;el('solution').replaceChildren();
     el('reference').textContent='练习对照';
     el('reference').setAttribute('aria-expanded','false');
@@ -140,7 +175,16 @@ function start({key,token,data},guide,practice) {
   function field(item,i,title) {
     const group=node('div','');group.className='field';
     const label=node('label',title);
-    if(i===3 || i===4)label.append(node('span',' · '+item[i===3?'opt1':'opt2']));
+    if(i===3 || i===4){
+      const key=i===3?'opt1':'opt2';
+      label.append(node('span',' · '+item[key]));
+      const zh=translations?.[item.code]?.[key];
+      if(zh && zh!==item[key]){
+        const gloss=node('span',zh);
+        gloss.className='zh';
+        label.append(gloss);
+      }
+    }
     const options=menu(i,item.open);
     let control;
     if(options){

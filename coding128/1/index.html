@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,10 +7,10 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src 'self' https://review-coding128-x93rgh6t.aster-sync-probe.workers.dev;base-uri 'none';form-action 'none';object-src 'none'">
   <title>首轮回答 · 独立编码</title>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?zh=1">
   <link rel="stylesheet" href="../guide.css">
-  <script src="../guide.js" defer></script>
-  <script src="../app.js" type="module"></script>
+  <script src="../guide.js?zh=1" defer></script>
+  <script src="../app.js?zh=1" type="module"></script>
 </head>
 <body data-reviewer="1">
 <header class="top">
@@ -36,13 +36,29 @@
   <div class="layout">
     <article class="card" id="textCard">
       <div class="line"><h2 id="counter" tabindex="-1"></h2><span id="code"></span><span id="state"></span></div>
+      <div class="line language">
+        <p id="readHint">中文辅助阅读，判断和摘录以英文为准。</p>
+        <button id="toggleZh" aria-pressed="true" type="button">隐藏中文</button>
+      </div>
       <h3>用户问题</h3>
-      <div id="question" lang="en"></div>
-      <div id="options"></div>
+      <div class="reading">
+        <div class="source" lang="en">
+          <div id="question"></div><div id="options" class="choices"></div>
+        </div>
+        <div class="zh">
+          <div id="questionZh"></div><div id="optionsZh" class="choices"></div>
+        </div>
+      </div>
       <h3>参考材料</h3>
-      <div id="policy" lang="en"></div>
+      <div class="reading">
+        <div id="policy" class="source" lang="en"></div>
+        <div id="policyZh" class="zh"></div>
+      </div>
       <h3>首轮输出 <small>按原文记录</small></h3>
-      <div id="response" lang="en"></div>
+      <div class="reading">
+        <div id="response" class="source" lang="en"></div>
+        <div id="responseZh" class="zh"></div>
+      </div>
     </article>
     <section class="card form">
       <div class="line"><h2>逐项记录</h2><small>8 项必填 · 备注按需</small></div>

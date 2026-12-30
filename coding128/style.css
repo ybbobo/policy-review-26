@@ -64,3 +64,40 @@ dialog{max-width:min(500px,94vw);color:inherit}dialog::backdrop{background:#102a
  footer{gap:5px;padding-top:6px}.pager,.send{width:100%;flex-basis:100%}.pager button{flex:1}.send button{font-size:14px;min-height:37px;padding:5px 10px}#receipt{flex:1;line-height:1.4}
 }
 @media(max-width:375px){.toolbar button{font-size:12px;padding:6px 4px}.card{padding:12px}.form small{margin:0}#state{font-size:12px}h2{font-size:16px}}
+
+/* 原文和译文按问题、材料及回答逐段对齐。小屏保留英文在前的阅读顺序。 */
+.language{margin-top:14px;padding:9px 12px;background:#f3f7fa;border-radius:9px;color:#436075;font-size:13px}
+.language p{flex:1 1 180px}
+#toggleZh{color:var(--teal);font-size:14px;font-weight:600;padding:5px 10px;min-height:36px}
+.reading{display:grid;gap:12px;align-items:start}
+.reading>div{min-width:0}
+.reading>div::before{display:block;font:600 12px/1.6 system-ui,sans-serif;margin-bottom:6px}
+.reading>.source::before{content:'英文原文';color:#536d80}
+.reading>.zh::before{content:'中文参考';color:#126560}
+.reading>.zh{line-height:1.75;color:#173f40;background:#eff8f5;padding:12px 14px;border-radius:9px}
+#questionZh,#policyZh,#responseZh{white-space:pre-wrap}
+.field label span.zh{display:block;font-size:13px;color:#426965}
+#policyZh p+p{margin-top:10px}
+#questionZh{font-size:16px;font-weight:500}
+#optionsZh{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#optionsZh div{background:#dcefe9;border-radius:8px;color:#12534f;padding:6px 10px;font-weight:600;max-width:100%}
+#responseZh{padding:15px 16px}
+#response,#responseZh{tab-size:2}
+#editor.english-only .zh,#editor.english-only .source::before{display:none}
+.g128 .g128-sample .sample-zh{color:#12534f;border-left:2px solid #a1cfc3;padding-left:10px}
+@media(min-width:1180px){
+  body{max-width:1530px}
+  #guide{max-width:1148px;margin:0 auto}
+  .layout{grid-template-columns:minmax(0,1fr) clamp(365px,32vw,452px)}
+  #editor:not(.english-only) .reading{grid-template-columns:1fr 1fr;gap:18px}
+  #editor:not(.english-only) .reading>.source:not(#response){padding-top:12px}
+}
+@media(min-width:821px) and (min-height:850px){
+  .form{position:sticky;top:12px}
+}
+@media(max-width:650px){
+  .language{gap:6px;padding:8px}
+  .language p{flex-basis:135px}
+  .reading>.zh,#responseZh{padding:11px}
+  .reading{gap:9px}
+}

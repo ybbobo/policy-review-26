@@ -5,7 +5,9 @@
   const escape = value => String(value).replace(/[&<>"']/g, ch =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
-  function demonstration(sample) {
+  function demonstration(sample, translation) {
+    const cn=translation && JSON.parse(translation.response);
+    const gloss=text=>text?'<p class="sample-zh" lang="zh-CN">'+escape(text)+'</p>':'';
     const output = JSON.parse(sample.response);
     const reasons = [
       "whether 提到了有星标和无星标两种可能。",
@@ -26,13 +28,13 @@
         <p class="g128-copy">用户问的是“能打开美术抽屉吗？”先看两种可能，再找回答里分别怎么说。</p>
         <div class="g128-sample" lang="en">
           <h4 lang="zh-CN">用户问题</h4>
-          <p>${escape(sample.question)}</p>
-          <div class="g128-options"><span>① ${escape(sample.opt1)}</span><span>② ${escape(sample.opt2)}</span></div>
-          <h4 lang="zh-CN">材料</h4><p>${escape(sample.policy)}</p>
+          <p>${escape(sample.question)}</p>${gloss(translation?.question)}
+          <div class="g128-options"><span>① ${escape(sample.opt1)}${translation?" · "+escape(translation.opt1):""}</span><span>② ${escape(sample.opt2)}${translation?" · "+escape(translation.opt2):""}</span></div>
+          <h4 lang="zh-CN">材料</h4><p>${escape(sample.policy)}</p>${gloss(translation?.policy)}
           <h4 lang="zh-CN">首轮输出</h4>
-          <p><span class="g128-key">reasoning</span>${escape(output.reasoning)}</p>
+          <p><span class="g128-key">reasoning</span>${escape(output.reasoning)}</p>${gloss(cn?.reasoning)}
           <p><span class="g128-key">action</span><b>${escape(output.action)}</b></p>
-          <p><span class="g128-key">question</span>${escape(output.question)}</p>
+          <p><span class="g128-key">question</span>${escape(output.question)}</p>${gloss(cn?.question)}
         </div>
         <details class="g128-reveal">
           <summary>展开看这题怎么填</summary>
@@ -87,20 +89,21 @@
       </div>`;
   }
 
-  window.showGuide = function showGuide(container, {guide, practice, onPractice, onFormal, resume}) {
+  window.showGuide = function showGuide(container, {guide, practice, exampleZh, onPractice, onFormal, resume}) {
     const root = document.createElement("div");
     root.className = "g128";
     root.innerHTML = `
       <div class="g128-intro">
         <h2 tabindex="-1">操作指南</h2>
         <p>${escape(guide.intro[0][1])}</p>
+        <p>中文译文仅帮助理解。判断和摘录证据请看英文原文，保留原有的语气、数字和单位。备注可用中文。做题时可随时隐藏或显示中文。</p>
       </div>
       <nav aria-label="操作指南章节" class="g128-tabs">${captions.map((caption, i) =>
         `<button type="button" data-chapter="${i}" aria-controls="g128-part-${i}">${caption}</button>`).join("")}
       </nav>
       <div class="g128-chapter" id="g128-part-0">
         <div class="g128-welcome">
-          ${demonstration(practice[0])}
+          ${demonstration(practice[0],exampleZh)}
           <div class="g128-directions">
             <h3>按这三步开始</h3>
             <ol>
