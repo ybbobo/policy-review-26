@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src 'self' https://review-coding128-x93rgh6t.aster-sync-probe.workers.dev;base-uri 'none';form-action 'none';object-src 'none'">
+  <title>首轮回答 · 独立编码</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../guide.css">
+  <script src="../guide.js" defer></script>
+  <script src="../app.js" type="module"></script>
+</head>
+<body data-reviewer="2">
+<header class="top">
+  <h1><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#126560"/><path d="M9 9h14M9 15h8M9 21h4m3 0 3 3 6-8" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>首轮回答 <span>· 独立编码</span></h1>
+  <nav id="tabs" hidden><button id="showGuide">操作指南</button><button id="toPractice">练习 10 题</button><button id="toFormal">正式编码</button></nav>
+  <button id="back" hidden>返回作答</button>
+</header>
+<p id="loading" class="card" role="status">正在打开专属题本…</p>
+<div id="notice" role="alert" hidden></div>
+<div id="guide" hidden></div>
+<main id="editor" hidden>
+  <section class="summary card">
+    <div class="line">
+      <span id="sectionTag"></span><b id="progress"></b><span id="save" role="status"></span>
+    </div>
+    <progress id="bar" aria-label="已完成"></progress>
+    <div class="line toolbar">
+      <div class="line"><select id="jump" aria-label="跳转到指定记录"></select><button id="missing">查找未完成</button></div>
+      <div class="line tools"><button id="backup">导出备份</button><button id="manage">恢复进度</button><button id="csv">导出 CSV</button></div>
+    </div>
+  </section>
+  <p id="practiceNote" hidden>以下为虚构练习，不计入 128 条，也不上传。独立填写后点「练习对照」查看填法。</p>
+  <div class="layout">
+    <article class="card" id="textCard">
+      <div class="line"><h2 id="counter" tabindex="-1"></h2><span id="code"></span><span id="state"></span></div>
+      <h3>用户问题</h3>
+      <div id="question" lang="en"></div>
+      <div id="options"></div>
+      <h3>参考材料</h3>
+      <div id="policy" lang="en"></div>
+      <h3>首轮输出 <small>按原文记录</small></h3>
+      <div id="response" lang="en"></div>
+    </article>
+    <section class="card form">
+      <div class="line"><h2>逐项记录</h2><small>8 项必填 · 备注按需</small></div>
+      <p id="tip">按题面①②的顺序记录。即使原回答算错也照录。</p>
+      <div id="fields"></div>
+      <p id="check" role="status"></p>
+      <button class="block" id="reference" aria-expanded="false" aria-controls="solution">练习对照</button>
+      <div id="solution" hidden></div>
+    </section>
+  </div>
+  <footer>
+    <div class="line pager"><button id="prev">上一条</button><button id="next" class="main">下一条</button></div>
+    <div class="line send"><span id="receipt" role="status"></span><button id="submit" class="main" disabled>完成并上传</button><button id="practiceFinish" hidden>进入正式编码</button></div>
+  </footer>
+</main>
+<dialog id="recovery" aria-labelledby="restoreTitle">
+  <div class="line"><h2 id="restoreTitle">恢复进度</h2><button id="cancel">关闭</button></div>
+  <h3>从本机备份恢复</h3><p id="localInfo"></p><button id="localRestore">恢复此备份</button>
+  <h3>从 JSON 文件恢复</h3><p>请使用此链接导出的备份。恢复将替换本机当前进度，建议先导出当前记录。</p>
+  <input type="file" id="restore" accept=".json,application/json" aria-label="选择 JSON 备份">
+</dialog>
+</body>
+</html>

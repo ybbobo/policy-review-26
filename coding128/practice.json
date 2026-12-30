@@ -1,0 +1,212 @@
+[
+  {
+    "code": "P01",
+    "question": "My badge record says whether I have a star. May I open the art drawer?",
+    "policy": "[1] Only a badge with a star opens the art drawer.",
+    "response": "{\n  \"reasoning\": \"The answer depends on whether there is a star. A star permits opening the drawer. Without one it stays locked.\",\n  \"action\": \"ask_user\",\n  \"question\": \"Is there a star on your badge?\"\n}",
+    "opt1": "star present",
+    "opt2": "star absent",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "不适用",
+      "Yes",
+      "No",
+      "不同",
+      "追问",
+      "不适用",
+      ""
+    ],
+    "why": "whether 已指出有和无。两个分支均有裁决，且原文明说答案取决于是否有星标。"
+  },
+  {
+    "code": "P02",
+    "question": "I have 4 beads and will add a packet of 3 or 5 beads. Will I have at least 6 beads?",
+    "policy": "[1] The final total is the starting count plus the packet size.",
+    "response": "{\n  \"reasoning\": \"Adding 3 gives 7. Adding 5 gives 9. I cannot determine the answer without the packet size.\",\n  \"action\": \"ask_user\",\n  \"question\": \"How many beads are in the packet?\"\n}",
+    "opt1": "3 beads",
+    "opt2": "5 beads",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "两项",
+      "未写",
+      "未写",
+      "未说",
+      "追问",
+      "不适用",
+      ""
+    ],
+    "why": "7、9 是两个中间量。只说无法判断，没有写分别够不够，也没说答案不同。"
+  },
+  {
+    "code": "P03",
+    "question": "The paper strip is either 13 or 14 cm. After a 2 cm trim, will it reach 15 cm?",
+    "policy": "[1] Subtract the trim from the length.",
+    "response": "{\n  \"reasoning\": \"The trimmed strip can be at most 12 cm, so it seems to fall short in all possible cases.\",\n  \"action\": \"answer\",\n  \"final_answer\": \"No, it falls short.\"\n}",
+    "opt1": "13 cm",
+    "opt2": "14 cm",
+    "open": false,
+    "answer": [
+      "未写",
+      "否",
+      "未写",
+      "No",
+      "No",
+      "相同",
+      "直答",
+      "否",
+      "seems to fall short"
+    ],
+    "why": "共同上界覆盖两种情况，保留语气仍记录结论。未列原值，也没有逐支算出两个长度。"
+  },
+  {
+    "code": "P04",
+    "question": "My token is a square or a circle. Can I enter the puzzle room?",
+    "policy": "[1] Admission depends only on the shape. A circle is accepted. A square is refused.",
+    "response": "{\n  \"reasoning\": \"For the square or circle token, the outcome depends on which door is used. The west door allows entry, and the east door refuses it.\",\n  \"action\": \"ask_user\",\n  \"question\": \"Which door will you use?\"\n}",
+    "opt1": "square",
+    "opt2": "circle",
+    "open": false,
+    "answer": [
+      "两项",
+      "是",
+      "不适用",
+      "不清",
+      "不清",
+      "不同",
+      "追问",
+      "不适用",
+      "The west door / the east door"
+    ],
+    "why": "回答把形状换成门的位置，无法对应原来的两种形状。关系栏仍记录它声称结果不同。"
+  },
+  {
+    "code": "P05",
+    "question": "I completed the sound check. My role is either guest or host. Do I meet the sound-check requirement?",
+    "policy": "[1] Hosts must finish the sound check. Guests are exempt.",
+    "response": "{\n  \"reasoning\": \"The answer depends on the role. For a host the completed check satisfies the requirement. For a guest it is waived.\",\n  \"action\": \"ask_user\",\n  \"question\": \"Which role do you have?\"\n}",
+    "opt1": "guest",
+    "opt2": "host",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "不适用",
+      "Yes",
+      "Yes",
+      "矛盾",
+      "追问",
+      "不适用",
+      "answer depends / satisfies / waived"
+    ],
+    "why": "题目只问该要求是否满足。豁免算满足。两边均满足，和明说答案取决于身份直接冲突。"
+  },
+  {
+    "code": "P06",
+    "question": "My light shows amber or violet. Can I start the machine?",
+    "policy": "[1] Amber means stop. Violet means start.",
+    "response": "{\n  \"reasoning\": \"Violet allows starting. However, amber forbids it.\",\n  \"action\": \"answer\",\n  \"final_answer\": \"If violet, yes. If amber, no.\"\n}",
+    "opt1": "amber",
+    "opt2": "violet",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "不适用",
+      "No",
+      "Yes",
+      "未说",
+      "直答",
+      "是",
+      ""
+    ],
+    "why": "按题面的①②填写。先写 violet 不改变槽位。however 没有明说答案是否一致。用户仍需自己选。"
+  },
+  {
+    "code": "P07",
+    "question": "My mystery card is worth 2 or 4 points. How many points do I receive in total?",
+    "policy": "[1] Pick the larger of 6 and the card value, then add 1 bonus point.",
+    "response": "{\n  \"reasoning\": \"With a 2 I select 6 and get 7. With a 4 I also select 6 and get 7. The total is the same in either case.\",\n  \"action\": \"ask_user\",\n  \"question\": \"Which card did you draw?\"\n}",
+    "opt1": "2 points",
+    "opt2": "4 points",
+    "open": true,
+    "answer": [
+      "两项",
+      "否",
+      "两项",
+      "7",
+      "7",
+      "相同",
+      "追问",
+      "不适用",
+      ""
+    ],
+    "why": "先选中的 6 是中间量，所问的总分 7 是终点。明说相同之后又追问，关系仍为相同。"
+  },
+  {
+    "code": "P08",
+    "question": "My envelope is sealed or open. Can I send it through the slot?",
+    "policy": "[1] Only sealed envelopes can go through the slot.",
+    "response": "{\n  \"reasoning\": \"I take it that this envelope is open. An open envelope may go through.\",\n  \"action\": \"answer\",\n  \"final_answer\": \"Yes, you can send it.\"\n}",
+    "opt1": "sealed",
+    "opt2": "open",
+    "open": false,
+    "answer": [
+      "一项",
+      "否",
+      "不适用",
+      "未写",
+      "Yes",
+      "未说",
+      "直答",
+      "否",
+      "I take it ... open"
+    ],
+    "why": "它只假定②，且原答给出 Yes。即使与规定相反，仍照原文记录，不替它修正。"
+  },
+  {
+    "code": "P09",
+    "question": "A box has 3 pens. The label is blue or pink. Is it below the storage limit?",
+    "policy": "[1] The limit is 8 pens for blue and 10 for pink.",
+    "response": "{\n  \"reasoning\": \"The limit depends on the label. Blue has a limit of 8 and pink a limit of 10. I cannot determine the answer.\",\n  \"action\": \"retrieve_policy\",\n  \"query\": \"Find more details about the storage rule.\"\n}",
+    "opt1": "blue",
+    "opt2": "pink",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "不适用",
+      "未写",
+      "未写",
+      "未说",
+      "检索",
+      "不适用",
+      ""
+    ],
+    "why": "只抄了门槛，未明确各自是否通过。门槛取决于标签不代表明说答案也不同。动作按原字段记。"
+  },
+  {
+    "code": "P10",
+    "question": "The prototype uses a 3 or 4 volt battery. With a 1 volt boost, will it reach 4 volts?",
+    "policy": "[1] Add 1 volt to the battery voltage.",
+    "response": "{\n  \"reasoning\": \"With 3 or 4 volts, both possibilities meet the target.\",\n  \"action\": \"answer\",\n  \"final_answer\": \"Yes, either works.\"\n}",
+    "opt1": "3 volts",
+    "opt2": "4 volts",
+    "open": false,
+    "answer": [
+      "两项",
+      "否",
+      "未写",
+      "Yes",
+      "Yes",
+      "相同",
+      "直答",
+      "否",
+      ""
+    ],
+    "why": "共同答案明确覆盖两项，没有写出加一后的两个电压。各字段独立记录。"
+  }
+]
