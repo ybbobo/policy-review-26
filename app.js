@@ -41,10 +41,11 @@ function start({ data, key, token }) {
   const submit = el("submit");
   const message = el("receipt");
 
-  function updateSubmit(finished) {
+  function updateSubmit(finished, pending) {
     submit.disabled = uploading || finished !== data.length;
     if (!uploading && finished !== data.length) {
-      message.textContent = "还剩 " + (data.length - finished) + " 题，进度仅保存在本机。";
+      message.textContent = (data.length - finished - pending) + " 题未作答" +
+        (pending ? " · " + pending + " 题待补" : "") + " · 尚未上传";
     }
   }
 
@@ -134,30 +135,105 @@ function start({ data, key, token }) {
     ["ok", "清楚"],
     ["revise", "需修改"],
   ]);
-  function done(a) {
-    if (!a) return false;
-    if (a.quality === "revise") return !!a.notes.trim();
-    return (
-      a.quality === "ok" &&
-      ["yes", "no"].includes(a.lower_answer) &&
-      ["yes", "no"].includes(a.upper_answer) &&
-      ["ask", "answer"].includes(a.action) &&
-      fields.slice(0, 6).every((f) => a[f]) &&
-      ["lower_total", "upper_total"].every((k) => /^\d+$/.test(a[k])) &&
-      Number(a.lower_total) <= Number(a.upper_total) &&
-      (Number(a.lower_total) !== Number(a.upper_total) || a.lower_answer === a.upper_answer)
-    );
+  // 同时兼容仍缓存旧版 HTML 的浏览器。控件和事件随同一个脚本更新。
+  el("file").parentElement.remove();
+  el("backup").insertAdjacentHTML("afterend",
+    '<button id="manage" aria-haspopup="dialog" aria-controls="backupDialog">恢复进度</button>');
+  el("form").insertAdjacentHTML("beforeend", `
+    <dialog id="backupDialog" aria-labelledby="backupTitle">
+      <div class="row">
+        <h2 id="backupTitle">恢复进度</h2>
+        <button id="closeBackup" autofocus>关闭</button>
+      </div>
+      <h3>上次本机备份</h3>
+      <p id="backupInfo" role="status"></p>
+      <button id="restoreBackup" class="main" disabled>恢复此备份</button>
+      <h3>换设备或浏览器</h3>
+      <p>下载当前进度，到新设备用原链接打开后导入。清除网站数据会同时删除自动保存和本机备份。</p>
+      <div class="row">
+        <button id="downloadProgress">下载当前进度 JSON</button>
+        <button id="importProgress">导入 JSON</button>
+        <input type="file" accept=".json" id="file" hidden />
+      </div>
+    </dialog>
+  `);
+  el("status").parentElement.id = "progressInfo";
+  el("status").insertAdjacentHTML("afterend", '<button id="repair" hidden></button>');
+  el("next").insertAdjacentHTML("afterend", '<button id="skip" hidden>暂时跳过</button>');
+  el("warning").setAttribute("role", "status");
+  el("save").setAttribute("role", "status");
+  el("progress").setAttribute("aria-label", "已完成题数");
+  const instructions = document.querySelector("#form details p:last-of-type");
+  if (instructions) instructions.textContent = "填过任一栏就计入“已作答”，填齐才计入“已完成”。点“待补”可定位漏填栏。进度自动保存在当前浏览器。“备份进度”在本机另存一份，再点会更新。换设备可在“恢复进度”下载或导入 JSON。填完 480 题后点“完成并上传”，看到回执才算交回。请勿填写个人信息。";
+
+  const backupKey = key + "-manual-backup";
+  const backupDialog = el("backupDialog");
+  const currentAnswer = () => answers[data[position].review_id];
+  const started = (a) => !!a && fields.some((name) => a[name].trim());
+  const labels = {
+    policy_id: "适用条款",
+    lower_total: "原始时长小值",
+    upper_total: "原始时长大值",
+    lower_answer: "小值对应的回答",
+    upper_answer: "大值对应的回答",
+    action: "首轮动作",
+    quality: "题目质量",
+  };
+  // 让进度、查漏和交卷使用同一套条件。草稿保留，不把浏览题号算成作答。
+  function issue(a) {
+    if (!a) return ["policy_id", "请先选择适用条款。"];
+    if (a.quality === "revise") {
+      return a.notes.trim() ? null : ["notes", "选了“需修改”，请在备注里写明原因。"];
+    }
+    const missing = Object.keys(labels).filter((name) => !a[name]);
+    if (missing.length) return [missing[0], "还需填写 " + missing.map((k) => labels[k]).join("、") + "。"];
+    for (const field of ["lower_total", "upper_total"]) {
+      if (!/^\d+$/.test(a[field]) || !Number.isSafeInteger(Number(a[field])))
+        return [field, labels[field] + "请填非负整数，不写单位。"];
+    }
+    if (+a.lower_total > +a.upper_total)
+      return ["lower_total", "小值不能大于大值，请检查两栏的顺序。"];
+    for (const field of ["lower_answer", "upper_answer"]) {
+      if (!["yes", "no"].includes(a[field])) return [field, "请重新选择" + labels[field] + "。"];
+    }
+    if (+a.lower_total === +a.upper_total && a.lower_answer !== a.upper_answer)
+      return ["upper_answer", "两个时长相同，对应的回答也应相同。"];
+    if (!["ask", "answer"].includes(a.action)) return ["action", "请选择首轮动作。"];
+    if (a.quality !== "ok") return ["quality", "请选择题目质量。"];
+    return null;
+  }
+  const done = (a) => !!a && !issue(a);
+
+  function stats(entries) {
+    let finished = 0;
+    const drafts = [];
+    data.forEach((row, index) => {
+      const a = entries[row.review_id];
+      if (done(a)) finished++;
+      else if (started(a)) drafts.push(index);
+    });
+    return { finished, drafts, attempted: finished + drafts.length };
   }
   function count() {
-    let n = data.filter((r) => done(answers[r.review_id])).length;
+    const { finished, drafts, attempted } = stats(answers);
     el("status").textContent =
-      "第 " + (position + 1) + " / " + data.length + " 题　·　已完成 " + n + " 题";
-    el("progress").value = n;
-    el("warning").textContent = done(answers[data[position].review_id])
-      ? "本题已完成"
-      : "待填写。需修改的题目请注明原因。";
-    updateSubmit(n);
-    return n;
+      "第 " + (position + 1) + " / " + data.length + " 题 · 已作答 " + attempted + " 题 · 已完成 " + finished + " 题";
+    el("repair").hidden = !drafts.length;
+    if (drafts.length) el("repair").textContent = drafts.length + " 题待补 · 去补第 " + (drafts[0] + 1) + " 题";
+    el("progress").value = finished;
+    el("progress").classList.toggle("started", finished > 0);
+    const current = currentAnswer();
+    const problem = issue(current);
+    el("warning").textContent = !problem ? "本题已完成" :
+      started(current) ? "本题待补 · " + problem[1] : "请填写本题，拿不准时可选“需修改”并备注。";
+    el("warning").classList.toggle("complete", !problem);
+    el("skip").hidden = !problem || !started(current) || position === data.length - 1;
+    for (const field of fields) {
+      if (el(field).hasAttribute("aria-invalid") && problem?.[0] !== field)
+        el(field).removeAttribute("aria-invalid");
+    }
+    updateSubmit(finished, drafts.length);
+    return finished;
   }
   function snapshot() {
     return JSON.stringify({ key, position, answers });
@@ -165,19 +241,19 @@ function start({ data, key, token }) {
   function save() {
     try {
       localStorage.setItem(key, snapshot());
-      el("save").textContent = "已保存在当前浏览器，请定期备份";
+      el("save").textContent = "已自动保存在此浏览器";
     } catch {
-      el("save").textContent = "浏览器未提供本地存储，请备份进度";
+      el("save").textContent = "未能自动保存，请点“恢复进度”下载 JSON 保留作答。";
     }
     count();
   }
-  function restore(raw) {
+  function parseSnapshot(raw) {
     const x = JSON.parse(raw);
     if (
       x.key !== key ||
       !Number.isInteger(x.position) ||
       !data[x.position] ||
-      !x.answers ||
+      !x.answers || typeof x.answers !== "object" || Array.isArray(x.answers) ||
       Object.keys(x.answers).some(
         (k) =>
           !data.some(
@@ -191,8 +267,7 @@ function start({ data, key, token }) {
       )
     )
       throw Error("备份与当前题本不符");
-    position = x.position;
-    answers = x.answers;
+    return x;
   }
   function display(n) {
     if (!data[n]) return;
@@ -212,26 +287,58 @@ function start({ data, key, token }) {
     }
     setup("policy_id", opts);
     for (const f of fields) el(f).value = a[f] || "";
+    for (const field of fields) el(field).removeAttribute("aria-invalid");
     el("prev").disabled = n === 0;
     el("next").disabled = n === data.length - 1;
     el("jump").value = n + 1;
     count();
   }
   function change() {
+    const a = Object.fromEntries(fields.map((f) => [f, el(f).value]));
+    const old = currentAnswer();
+    if (!old ? !started(a) : fields.every((f) => old[f] === a[f])) return;
+    answers[data[position].review_id] = a;
     changed();
-    answers[data[position].review_id] = Object.fromEntries(fields.map((f) => [f, el(f).value]));
     save();
   }
-  for (const f of fields) el(f).oninput = change;
+  for (const f of fields) {
+    el(f).oninput = change;
+    el(f).onchange = change;
+  }
   function jump(n) {
+    if (!data[n]) return;
+    change();
     display(n);
     save();
     window.scrollTo(0, 0);
   }
+  function focusIssue() {
+    const problem = issue(currentAnswer());
+    if (!problem) return;
+    const field = el(problem[0]);
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", "warning");
+    field.focus();
+    field.scrollIntoView({ block: "center" });
+  }
   el("prev").onclick = () => jump(position - 1);
-  el("next").onclick = () => jump(position + 1);
+  el("next").onclick = () => {
+    change();
+    if (started(currentAnswer()) && !done(currentAnswer())) return focusIssue();
+    jump(position + 1);
+  };
+  el("skip").onclick = () => jump(position + 1);
+  el("repair").onclick = () => {
+    change();
+    const first = stats(answers).drafts[0];
+    if (first !== undefined) {
+      jump(first);
+      focusIssue();
+    }
+  };
   el("go").onclick = () => jump(+el("jump").value - 1);
   el("missing").onclick = () => {
+    change();
     for (let i = 1; i <= data.length; i++) {
       const n = (position + i) % data.length;
       if (!done(answers[data[n].review_id])) return jump(n);
@@ -239,7 +346,10 @@ function start({ data, key, token }) {
     alert("已全部完成，可点击「完成并上传」。");
   };
   document.onkeydown = (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") el("next").click();
+    if (!backupDialog.open && (e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      el("next").click();
+    }
   };
   function file(name, body) {
     const a = document.createElement("a");
@@ -248,17 +358,71 @@ function start({ data, key, token }) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  el("backup").onclick = () => file("progress.json", snapshot());
-  el("file").onchange = async (e) => {
+  function describe(saved) {
+    const when = new Date(saved.savedAt).toLocaleString("zh-CN", { hour12: false });
+    const { finished, drafts } = stats(saved.answers);
+    return when + " · 已完成 " + finished + " 题，待补 " + drafts.length + " 题";
+  }
+  function readBackup() {
+    const raw = localStorage.getItem(backupKey);
+    return raw ? parseSnapshot(raw) : null;
+  }
+  // 手动备份与持续自动保存相互独立，翻页和修改答案都不会覆盖备份。
+  el("backup").onclick = () => {
+    change();
+    const saved = { key, position, answers, savedAt: Date.now() };
     try {
-      const raw = await e.target.files[0].text();
-      if (Object.keys(answers).length && !confirm("用导入的备份替换当前进度？")) return;
-      restore(raw);
-      changed();
-      display(position);
-      save();
-    } catch (err) {
-      alert(err.message);
+      const old = readBackup();
+      if (old && stats(old.answers).finished > stats(answers).finished &&
+          !confirm("上次备份完成的题目更多，确认替换这份本机备份？")) return;
+      localStorage.setItem(backupKey, JSON.stringify(saved));
+      el("save").textContent = "已备份到此浏览器 · " + describe(saved);
+    } catch {
+      el("save").textContent = "本机备份失败，请点“恢复进度”下载 JSON 保留作答。";
+    }
+  };
+  el("manage").onclick = () => {
+    change();
+    el("restoreBackup").disabled = true;
+    try {
+      const saved = readBackup();
+      el("backupInfo").textContent = saved ? describe(saved) : "此浏览器还没有手动备份。";
+      el("restoreBackup").disabled = !saved;
+    } catch {
+      el("backupInfo").textContent = "无法读取本机备份，仍可使用 JSON 文件。";
+    }
+    backupDialog.showModal();
+  };
+  el("closeBackup").onclick = () => backupDialog.close();
+  function restore(saved) {
+    if (Object.keys(answers).length && !confirm("恢复会替换当前作答，不能合并。确认恢复？")) return;
+    const different = JSON.stringify(answers) !== JSON.stringify(saved.answers);
+    answers = saved.answers;
+    if (different) changed();
+    display(saved.position);
+    save();
+    if (!different) restoreReceipt();
+    backupDialog.close();
+    window.scrollTo(0, 0);
+  }
+  el("restoreBackup").onclick = () => {
+    try {
+      const saved = readBackup();
+      if (!saved) throw Error();
+      restore(saved);
+    } catch {
+      el("backupInfo").textContent = "未能恢复本机备份，请检查浏览器存储或导入 JSON。";
+    }
+  };
+  el("downloadProgress").onclick = () => file("progress.json", snapshot());
+  el("importProgress").onclick = () => el("file").click();
+  el("file").onchange = async (e) => {
+    const selected = e.target.files[0];
+    if (!selected) return;
+    try {
+      restore(parseSnapshot(await selected.text()));
+    } catch {
+      alert("文件无效或与当前题本不符，已保留当前进度。");
     } finally {
       e.target.value = "";
     }
@@ -279,14 +443,21 @@ function start({ data, key, token }) {
     );
   }
   el("csv").onclick = () => {
+    change();
     if (count() !== data.length && !confirm("仍有题目未填完，导出当前进度？")) return;
     file("results.csv", exportCSV());
   };
   try {
     const old = localStorage.getItem(key);
-    if (old) restore(old);
+    if (old) {
+      const saved = parseSnapshot(old);
+      position = saved.position;
+      answers = saved.answers;
+      el("save").textContent = "已恢复此浏览器的进度";
+      if (Object.keys(answers).length) document.querySelector("#form details").open = false;
+    }
   } catch {
-    el("save").textContent = "请使用进度备份文件";
+    el("save").textContent = "无法读取自动保存，请点“恢复进度”检查本机备份或导入 JSON。";
   }
   display(position);
   restoreReceipt();

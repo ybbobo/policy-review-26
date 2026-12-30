@@ -9,7 +9,7 @@
     name="referrer"
     content="no-referrer"
   /><title>政策问答 · 独立复核</title>
-  <link rel="stylesheet" href="../tutorial.css" />
+  <link rel="stylesheet" href="../tutorial.css?v=20261230-1" />
   <style>
     * {
       box-sizing: border-box;
@@ -244,10 +244,7 @@
           No。只有一种可能值时，两栏填同一个值。选择首轮应追问还是直答。若题意、计数边界或条款有歧义，请标记需修改并写明原因，无法确定的字段可留空。
         </p>
         <p>
-          作答时自动保存到此浏览器。请定期点击“备份进度”，换电脑或浏览器时用“恢复进度”读取
-          JSON。填完全部 480
-          题后点击「完成并上传」，看到回执即交回成功。仅上传题目编号、判断和备注，请勿写入个人信息。网络异常时可导出
-          CSV 交给研究者。按 Ctrl / ⌘ + Enter 前进。
+          填过任一栏就计入“已作答”，填齐才计入“已完成”。点“待补”可定位漏填栏。进度自动保存在当前浏览器。“备份进度”在本机另存一份，再点会更新。换设备可在“恢复进度”下载或导入 JSON。填完 480 题后点“完成并上传”，看到回执才算交回。请勿填写个人信息。
         </p>
       </details>
       <div class="row"><span id="status"></span><small id="save"></small></div>
@@ -283,7 +280,7 @@
         <span role="status" id="receipt"></span><button disabled id="submit">完成并上传</button>
       </div>
     </div>
-    <script src="../tutorial.js"></script>
-    <script src="../app.js"></script>
+    <script src="../tutorial.js?v=20261230-1"></script>
+    <script src="../app.js?v=20261230-1"></script>
   </body>
 </html>
