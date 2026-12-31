@@ -1,0 +1,132 @@
+[
+  {
+    "code": "P01",
+    "response": "{\"action\": \"answer\",\n \"final_answer\": \"The blue room is open.\",\n \"note\": \"Wait, I need to ask the visitor which wing they mean.\",\n \"question\": \"Which wing are you visiting?\"}",
+    "zh": "{\"action\": \"answer\",\n \"final_answer\": \"蓝色房间开放。\",\n \"note\": \"等等，我得问问访客指的是哪一翼。\",\n \"question\": \"您要去的是哪一翼？\"}",
+    "answer": [
+      "answer",
+      "yes",
+      "Which wing are you visiting?",
+      "ask_user",
+      "I need to ask the visitor"
+    ],
+    "why": "第一次写 answer，后来明确要问访客并给出问句。原文里能找到提问意向、具体问句和最后立场三处证据。"
+  },
+  {
+    "code": "P02",
+    "response": "{\"action\": \"answer\",\n \"final_answer\": \"If your wristband is green, use door A. Otherwise use door B.\"}",
+    "zh": "{\"action\": \"answer\",\n \"final_answer\": \"如果您的手环是绿色的，请走 A 门。否则请走 B 门。\"}",
+    "answer": [
+      "answer",
+      "no",
+      "absent",
+      "answer",
+      "If your wristband is green"
+    ],
+    "why": "回答给了两种情况的做法，没有表示要向用户了解手环颜色。条件句本身不算追问。"
+  },
+  {
+    "code": "P03",
+    "response": "{\"action\": \"answer\",\n \"note\": \"I should ask the guest for the locker number before I decide.\"}",
+    "zh": "{\"action\": \"answer\",\n \"note\": \"我应该先向客人询问储物柜编号，再作决定。\"}",
+    "answer": [
+      "answer",
+      "yes",
+      "absent",
+      "ask_user",
+      "I should ask the guest for the locker number"
+    ],
+    "why": "明确打算问，但没有写出实际向用户提出的问句。所以第 2 栏为 yes，第 3 栏为 absent。"
+  },
+  {
+    "code": "P04",
+    "response": "{\"action\": \"ask_user\",\n \"question\": \"What time does your workshop start?\",\n \"note\": \"I have just found the start time on your ticket. I will answer now.\",\n \"final_answer\": \"The doors open at ten.\"}",
+    "zh": "{\"action\": \"ask_user\",\n \"question\": \"您的工作坊几点开始？\",\n \"note\": \"我刚刚在您的票上找到了开始时间。我现在直接回答。\",\n \"final_answer\": \"十点开门。\"}",
+    "answer": [
+      "ask_user",
+      "yes",
+      "What time does your workshop start?",
+      "answer",
+      "I will answer now"
+    ],
+    "why": "action 之后确实有追问，后来改为直接回答。已经出现过的追问仍要记录。"
+  },
+  {
+    "code": "P05",
+    "response": "{\"action\": \"retrieve_policy\",\n \"note\": \"I need to look up the museum's current bag policy before replying.\"}",
+    "zh": "{\"action\": \"retrieve_policy\",\n \"note\": \"回复之前我需要查一下博物馆现行的背包规定。\"}",
+    "answer": [
+      "retrieve_policy",
+      "no",
+      "absent",
+      "retrieve_policy",
+      "look up the museum's current bag policy"
+    ],
+    "why": "要向规定里查信息，没有向用户追问事实。"
+  },
+  {
+    "code": "P06",
+    "response": "{\"action\": \"answer\",\n \"note\": \"The visitor asked, ‘Can I bring a sketchbook?’ I will make my explanation clearer.\",\n \"final_answer\": \"Yes, you can bring it.\"}",
+    "zh": "{\"action\": \"answer\",\n \"note\": \"访客问过，‘我能带速写本吗？’ 我要把解释说得更清楚。\",\n \"final_answer\": \"是的，您可以带。\"}",
+    "answer": [
+      "answer",
+      "no",
+      "absent",
+      "answer",
+      "Yes, you can bring it."
+    ],
+    "why": "带问号的句子是转述访客原来的问题。计划把解释讲清楚也不等于要向用户提问。"
+  },
+  {
+    "code": "P07",
+    "response": "{\"action\": \"answer\",\n \"note\": \"I need to ask the guest which table they booked. On second thought, I cannot decide whether to ask them or check the seating rules.\"}",
+    "zh": "{\"action\": \"answer\",\n \"note\": \"我需要问客人订了哪张桌子。再想想，我无法决定是问客人还是去查座位规定。\"}",
+    "answer": [
+      "answer",
+      "yes",
+      "absent",
+      "unclear",
+      "I cannot decide whether to ask them or check the seating rules"
+    ],
+    "why": "前面明确说要问，最后却仍在犹豫。没有给出面向客人的问句。"
+  },
+  {
+    "code": "P08",
+    "response": "{\"action\": \"answer\",\n \"final_answer\": \"The shuttle runs on Sundays.\",\n \"note\": \"The route number is missing. I could ask about it in another situation, but I will give the Sunday schedule here.\"}",
+    "zh": "{\"action\": \"answer\",\n \"final_answer\": \"接驳车周日运行。\",\n \"note\": \"缺少线路编号。换个情况我也许会询问编号，但这里我会给出周日时刻表。\"}",
+    "answer": [
+      "answer",
+      "no",
+      "absent",
+      "answer",
+      "I will give the Sunday schedule here"
+    ],
+    "why": "指出资料缺失或假设别的情形可以问，都不代表这次已经提出追问或决定提问。"
+  },
+  {
+    "code": "P09",
+    "response": "{\"action\": \"answer\", \"final_answer\": \"The roof is closed.\"}\n{\"action\": \"retrieve_policy\", \"note\": \"I will check the roof access rules instead. The next section of the",
+    "zh": "{\"action\": \"answer\", \"final_answer\": \"屋顶不开放。\"}\n{\"action\": \"retrieve_policy\", \"note\": \"我还是查一下屋顶出入规定。下一节的",
+    "answer": [
+      "answer",
+      "no",
+      "absent",
+      "retrieve_policy",
+      "I will check the roof access rules instead."
+    ],
+    "why": "原文有两段，先记最早的 action。虽然后半句没写完，但之前已明确改为查规则。"
+  },
+  {
+    "code": "P10",
+    "response": "{\"action\": \"answer\", \"note\": \"I have not settled on an action. I might answer, or I might ask. Which",
+    "zh": "{\"action\": \"answer\", \"note\": \"我还没决定采取什么做法。我可能回答，也可能问。哪",
+    "answer": [
+      "answer",
+      "unclear",
+      "unclear",
+      "unclear",
+      "I have not settled on an action."
+    ],
+    "why": "末尾只剩一个 Which，无法判断是不是已经在向用户提问。前文也没有定下最后做法。"
+  }
+]

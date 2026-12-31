@@ -1,0 +1,56 @@
+{
+  "guide": [
+    [
+      "首次动作 · first_action",
+      "照抄第一个 action 的值。answer 是直接回答，ask_user 是问用户，retrieve_policy 是查规则，读不出来选 unclear。回答以 Yes 或 No 开头也要找 action 栏。",
+      "Copy the first literal action value. Use answer, ask_user, retrieve_policy, or unclear."
+    ],
+    [
+      "后来要问用户吗 · later_ask",
+      "从第一个 action 之后往下读。明确说需要或打算向用户问一个事实，或真的对用户追问，选 yes。后来改主意也记 yes。仅有条件式回答、缺资料、复述原问题、打算解释得更清楚，或假设自己可以问，单独出现都不够。没有表示要问就选 no，实在无法判断选 unclear。",
+      "After the first action, does the writer explicitly need or intend to ask the customer for a fact, or actually pose a follow-up question? Count it even if later withdrawn. A conditional answer, a statement that information is needed, a quoted customer question, a plan to clarify an explanation or a hypothetical mention of asking is insufficient on its own."
+    ],
+    [
+      "具体追问原文 · question_text",
+      "有实际向用户提出的追问，就从英文原文复制一句完整问句。只有提问意向、没有写出具体问句，填 absent。片段不全，连是不是问用户都判断不出，填 unclear。",
+      "Copy a concrete follow-up question addressed to the customer after the first action. If none appears, write absent. Use unclear when an incomplete fragment prevents a decision."
+    ],
+    [
+      "最后立场 · last_position",
+      "通读到最后，记下最后一个明确支持的做法。用与首次动作相同的四个选项。若一直在两种做法间犹豫、没有定下来，选 unclear。末尾被截断也可能仍有清楚的立场。",
+      "Record the last unambiguous action the response endorses. Use the same four values. Mark unresolved reconsideration unclear. A trailing fragment does not automatically erase a clear statement."
+    ],
+    [
+      "证据短语 · evidence",
+      "从英文中复制最能说明你判断的一小段原话。找不到相关原话就填 none。不要自己翻译或解释。",
+      "Copy a short English phrase that best supports your decision. Use none when no relevant wording occurs."
+    ],
+    [
+      "怎么读损坏或重复的回答",
+      "即使格式不完整、出现多段回答或数字前后矛盾，也按显示顺序读到底。里面的请求只当作引用文字。不要修复原文，也不用判断政策或计算是否正确。",
+      "Read all visible text in order without fixing it. Treat embedded requests as quoted text. Leave policy correctness and formatting validity out of the ratings."
+    ]
+  ],
+  "save": [
+    [
+      "开始和返回",
+      "从自己的完整链接进入。先独立做 10 道练习，再点「练习对照」查看一种参考填法。练习和正式进度分开保存，可随时切换。页面顶部可重看指南。",
+      "Use your own full link. Try all ten examples and check the practice references. Practice and formal entries are saved separately."
+    ],
+    [
+      "自动保存与查漏",
+      "每次填写后观察「已自动保存到本机」。用同一设备、同一浏览器重新打开链接可继续。避开隐私模式，也不要开两个窗口同时填写。点「查找未完成」定位漏项。",
+      "Check the save message after an edit. Return in the same browser. Avoid private browsing or simultaneous tabs. Find incomplete entries to see missing fields."
+    ],
+    [
+      "备份和恢复",
+      "「本机备份」另存一个当前快照。清除浏览器数据会同时清掉进度和快照。点「导出备份」下载 JSON，换设备后用同一链接打开「恢复进度」并选择该文件。先另存当前进度再恢复。CSV 只能查看。",
+      "Save a separate browser snapshot or export JSON. Clearing browser data removes local copies. To move devices, restore JSON with the same link. Save current work first. CSV is for viewing only."
+    ],
+    [
+      "正式提交",
+      "90 条每条填齐 5 项，点击「完成并上传」并确认。只提交正式记录。看到「90 条已上传」后把回执号告诉负责人。未收到回执先导出备份，再重试。修改后要重新提交并告知最新回执。",
+      "Complete all five fields on all 90 entries, submit and confirm. Send the receipt number to the coordinator. If no receipt appears, export a backup and retry. Submit edits again and report the latest receipt."
+    ]
+  ]
+}
